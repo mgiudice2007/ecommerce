@@ -229,6 +229,10 @@ Tamaño máximo por archivo: 5MB. Máximo 5 fotos por vuelo (la 6ta da `400`).
   clase o si ya está vendido. Elegir es opcional y gratis.
 - `PUT /api/carrito/items/{itemId}` — `{ "cantidad": 3 }`
 - `DELETE /api/carrito/items/{itemId}`
+- `POST /api/carrito/pasajeros/validar` — body `{ "pasajeros": [...] }`. Revisa los pasajeros con
+  las mismas reglas del checkout (documento, edad y que la persona no tenga ya un pasaje en ese
+  vuelo) sin comprar nada. Devuelve `204` si están bien o `400` con el motivo. El front lo usa para
+  no dejar pasar al pago con un pasajero repetido.
 - `POST /api/carrito/checkout` — body `{ "pasajeros": [...], "millas": 5000, "medioPago":
   "TARJETA_CREDITO", "ultimosDigitos": "4242" }`. **`pasajeros` es obligatorio** (ver más abajo);
   el resto es opcional. Las millas pagan una parte de la compra. El **pago es simulado**: no
