@@ -61,6 +61,14 @@ public class CarritoController {
         return ResponseEntity.ok(carritoService.eliminarItem(principal.getId(), itemId));
     }
 
+    /** Revisa los datos de los pasajeros (documento, edad, pasaje repetido) antes de pasar al pago. */
+    @PostMapping("/pasajeros/validar")
+    public ResponseEntity<Void> validarPasajeros(@AuthenticationPrincipal UsuarioPrincipal principal,
+                                                 @Valid @RequestBody CheckoutRequest request) {
+        carritoService.validarPasajeros(principal.getId(), request);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/checkout")
     public ResponseEntity<OrdenResponse> checkout(@AuthenticationPrincipal UsuarioPrincipal principal,
                                                   @Valid @RequestBody(required = false) CheckoutRequest request) {

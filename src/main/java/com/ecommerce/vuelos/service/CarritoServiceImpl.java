@@ -236,6 +236,17 @@ public class CarritoServiceImpl implements CarritoService {
         return respuesta(carrito);
     }
 
+    // Revisa los datos de los pasajeros antes de pasar al pago (al pagar se vuelven a revisar)
+    @Override
+    @Transactional(readOnly = true)
+    public void validarPasajeros(Long usuarioId, CheckoutRequest request) {
+        Carrito carrito = buscarCarrito(usuarioId);
+        if (carrito.getItems().isEmpty()) {
+            throw new BadRequestException("El carrito esta vacio");
+        }
+        pasajeService.validar(carrito, request.getPasajeros());
+    }
+
     @Override
     @Transactional
     public OrdenResponse checkout(Long usuarioId, CheckoutRequest request) {

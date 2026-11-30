@@ -110,6 +110,27 @@ class PasajesEmbarqueIntegrationTest extends IntegrationTestSupport {
     }
 
     @Test
+    void validarPasajeros_conPersonaQueYaTienePasaje_avisaAntesDePagar() throws Exception {
+        String vendedor = registrarYLoguearAdmin("vend" + System.nanoTime() % 100000);
+        Long cupoId = crearVueloConCupo(vendedor, "EZE", "MAD", 200.0, 10);
+        String comprador = registrarYLoguearComprador("yaviaja");
+        Long primerItem = agregarAlCarrito(comprador, cupoId, 1);
+        mockMvc.perform(json(post("/api/carrito/checkout").header("Authorization", "Bearer " + comprador),
+                        conPasajeros(pasajero(primerItem, "Ana", "30111222", LocalDate.now().minusYears(30)))))
+                .andExpect(status().isCreated());
+
+        Long itemId = agregarAlCarrito(comprador, cupoId, 1);
+        mockMvc.perform(json(post("/api/carrito/pasajeros/validar").header("Authorization", "Bearer " + comprador),
+                        conPasajeros(pasajero(itemId, "Ana", "30111222", LocalDate.now().minusYears(30)))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value(org.hamcrest.Matchers.containsString("ya tiene un pasaje")));
+
+        mockMvc.perform(json(post("/api/carrito/pasajeros/validar").header("Authorization", "Bearer " + comprador),
+                        conPasajeros(pasajero(itemId, "Luis", "28111222", LocalDate.now().minusYears(35)))))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
     void checkout_conDniInvalido_devuelve400() throws Exception {
         String vendedor = registrarYLoguearAdmin("vend" + System.nanoTime() % 100000);
         Long cupoId = crearVueloConCupo(vendedor, "EZE", "MAD", 200.0, 10);

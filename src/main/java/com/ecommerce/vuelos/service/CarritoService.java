@@ -21,5 +21,7 @@ public interface CarritoService {
 
     CarritoResponse eliminarItem(Long usuarioId, Long itemId);
 
+    void validarPasajeros(Long usuarioId, CheckoutRequest request);
+
     OrdenResponse checkout(Long usuarioId, CheckoutRequest request);
 }
