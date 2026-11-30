@@ -14,10 +14,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Las reglas de acceso por rol viven en SecurityConfig. Estos tests recorren la
- * matriz de rutas contra roles y los distintos tokens que un cliente puede mandar.
- */
 class SecurityJwtIntegrationTest extends IntegrationTestSupport {
 
     @Value("${jwt.secret}")

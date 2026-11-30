@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-/** Validacion de pases de embarque: solo para el administrador (el vendedor de la aerolinea). */
 @RestController
 @RequestMapping("/api/embarque")
 public class EmbarqueController {

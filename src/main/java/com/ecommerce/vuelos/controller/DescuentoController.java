@@ -22,7 +22,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Gestion de descuentos sobre vuelos individuales. */
 @RestController
 @RequestMapping("/api/descuentos")
 public class DescuentoController {

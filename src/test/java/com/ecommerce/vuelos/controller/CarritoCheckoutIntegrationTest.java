@@ -114,7 +114,6 @@ class CarritoCheckoutIntegrationTest extends IntegrationTestSupport {
         agregarPasajeros(comprador, disponibilidadId, 1, "NINO", 400);
     }
 
-    /** El multiplicador de millas sale del catalogo, no lo suponemos en el test. */
     private int multiplicadorDeLaClasePorDefecto() throws Exception {
         String clases = mockMvc.perform(get("/api/clases")).andReturn().getResponse().getContentAsString();
         return objectMapper.readTree(clases).get(0).get("multiplicadorMillas").asInt();

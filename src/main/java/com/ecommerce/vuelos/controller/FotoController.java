@@ -48,7 +48,7 @@ public class FotoController {
         return ResponseEntity.ok(fotoService.listarPorVuelo(vueloId));
     }
 
-    /** Como en el ejemplo de clase: devuelve la imagen codificada en Base64 dentro de un JSON. */
+    // Como en el ejemplo de clase: la imagen va en Base64 dentro de un JSON
     @GetMapping("/{id}")
     public ResponseEntity<ImagenResponse> ver(@PathVariable Long id) {
         Foto foto = fotoService.obtenerBinario(id);

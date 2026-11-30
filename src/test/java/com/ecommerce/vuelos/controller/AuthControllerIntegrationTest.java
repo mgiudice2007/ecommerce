@@ -105,8 +105,7 @@ class AuthControllerIntegrationTest extends IntegrationTestSupport {
 
     @Test
     void elPerfilSinToken_devuelve401_yNo500() throws Exception {
-        // /api/auth/** estaba entero en permitAll, asi que /me llegaba al
-        // controller con el principal en null y explotaba con 500.
+        // /api/auth/** estaba en permitAll y /me daba 500
         Map<String, String> perfil = Map.of("nombre", "Ana", "apellido", "Perez");
 
         mockMvc.perform(put("/api/auth/me")
@@ -127,8 +126,7 @@ class AuthControllerIntegrationTest extends IntegrationTestSupport {
 
     @Test
     void registrarseComoVendedor_devuelve400() throws Exception {
-        // La aerolinea tiene un unico vendedor (el admin): el rol VENDEDOR no existe y el
-        // registro publico es solo para pasajeros
+        // El registro público es solo para compradores
         Map<String, String> body = Map.of(
                 "username", "quierovender",
                 "mail", "quierovender@test.com",

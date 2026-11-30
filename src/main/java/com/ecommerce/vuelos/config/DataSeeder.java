@@ -62,8 +62,7 @@ public class DataSeeder implements CommandLineRunner {
         // Antes que nada: las cuentas viejas con rol VENDEDOR pasan a ser compradores
         usuarioRepository.pasarVendedoresAComprador();
 
-        // Los aeropuertos se guardan siempre: el codigo IATA es la clave, asi que los
-        // que faltan se agregan y los que ya estaban se actualizan (nombres con tilde, etc.).
+        // El código IATA es la clave: los que faltan se agregan y los demás se actualizan
         List.of(
                 aeropuerto("EZE", "Ministro Pistarini", "Buenos Aires", "Buenos Aires", "Argentina"),
                 aeropuerto("AEP", "Jorge Newbery", "Buenos Aires", "Buenos Aires", "Argentina"),
@@ -128,8 +127,7 @@ public class DataSeeder implements CommandLineRunner {
             usuarioRepository.save(usuario("comprador", "comprador@vuelos.com", "Caro", "Compradora", Rol.COMPRADOR));
         }
 
-        // El comprador de la demo arranca con millas para poder probar el canje
-        // (solo la primera vez: cuando su saldo todavia no existe en la base)
+        // El comprador de la demo arranca con millas para probar el canje
         if (usuarioRepository.existsByUsernameAndMillasIsNull("comprador")) {
             Usuario comprador = usuarioRepository.findByUsername("comprador").orElseThrow();
             comprador.setMillas(MILLAS_DEMO);
@@ -178,7 +176,7 @@ public class DataSeeder implements CommandLineRunner {
         });
     }
 
-    /** Solo lo carga si la clase todavia no tiene el dato, asi no pisa un valor cambiado en la base. */
+    // No pisa un valor que se haya cambiado en la base
     private void cargarMultiplicadorMillas(String nombreClase, int multiplicador) {
         claseRepository.findByNombre(nombreClase).ifPresent(clase -> {
             if (clase.getMultiplicadorMillas() == null) {
@@ -188,10 +186,6 @@ public class DataSeeder implements CommandLineRunner {
         });
     }
 
-    /**
-     * Una ruta de la demo con su vuelo de ida (desde Buenos Aires) y los datos para
-     * armar los de vuelta. Precio de Primera en 0 = el vuelo no tiene esa clase.
-     */
     private record RutaDemo(int numeroBase, String origen, String destino, String categoria,
                             int diasDesdeHoy, LocalTime hora, int duracionMinutos,
                             int economica, int ejecutiva, int primera,
@@ -256,29 +250,15 @@ public class DataSeeder implements CommandLineRunner {
                     1_850_000, 4_620_000, 8_400_000, 0, "roma.jpg", "Roma",
                     "Directo a Roma: el Coliseo, el Vaticano y la mejor cocina italiana."));
 
-    /** Vuelos por sentido en cada ruta (en distintos dias y horarios). */
     private static final int FRECUENCIAS = 3;
-    /** Variacion de precio de cada frecuencia respecto del precio base, en porcentaje. */
     private static final int[] AJUSTE_PRECIO = {100, 108, 94};
-    /** Dias que el pasajero se queda en el destino antes de volver. */
     private static final int DIAS_DE_ESTADIA = 6;
 
-    /** Cuantos dias hacia adelante se generan vuelos todos los dias. */
     private static final int DIAS_CON_VUELOS = 120;
-    /** Solo 1 de cada N dias lleva foto (las fotos pesan en la base). Con 1, todos tienen foto. */
+    // Solo 1 de cada N días lleva foto: las fotos pesan en la base
     private static final int FOTO_CADA_N_DIAS = 7;
-    /** Minutos que se corre el horario base de la ruta segun el dia, para que no salgan todos a la misma hora. */
     private static final int[] VARIACION_HORARIO = {0, 150, -120, 300, 60, -60, 210, -180, 120};
 
-    /**
-     * Por cada ruta arma 3 vuelos de ida y 3 de vuelta. Los numeros siguen la
-     * costumbre de las aerolineas: par para la ida (BC1402, BC1404, BC1406) e
-     * impar para la vuelta (BC1403, BC1405, BC1407).
-     *
-     * Solo se crea cada vuelo que todavia no exista (se busca por numero), asi
-     * funciona igual en una base nueva que en una que ya tenia datos, y si un
-     * vuelo se da de baja no se vuelve a crear.
-     */
     private void cargarVuelosDeDemostracion() {
         Usuario admin = usuarioRepository.findByUsername("admin").orElse(null);
         if (admin == null) {
@@ -306,11 +286,6 @@ public class DataSeeder implements CommandLineRunner {
         }
     }
 
-    /**
-     * Crea un vuelo de ida y uno de vuelta por dia y por ruta, asi cualquier fecha
-     * que se busque tiene al menos un vuelo. El numero lleva la fecha (ddMM) para
-     * ser unico y para no volver a crear lo que ya existe.
-     */
     private void cargarVuelosDiarios() {
         Usuario admin = usuarioRepository.findByUsername("admin").orElse(null);
         if (admin == null) {
@@ -352,8 +327,7 @@ public class DataSeeder implements CommandLineRunner {
         Vuelo existente = vueloRepository.findFirstByNumeroVuelo(numero).orElse(null);
         if (existente != null) {
             if (renovar) {
-                // El vuelo ya estaba: se le suma Primera si la ruta ahora la tiene, y si ya
-                // salio se le renuevan las fechas para que la demo siempre tenga vuelos futuros
+                // Si el vuelo ya salió se le renuevan las fechas, así la demo siempre tiene vuelos
                 agregarPrimeraSiFalta(existente, ruta, ajustePrecio);
                 renovarSiYaSalio(existente, salida, ruta);
                 renovarPromocionVencida(existente);
@@ -401,10 +375,6 @@ public class DataSeeder implements CommandLineRunner {
         }
     }
 
-    /**
-     * Para las bases que ya tenian los vuelos de demo: si la ruta ofrece Primera
-     * y el vuelo todavia no tiene ese cupo, se lo agrega.
-     */
     private void agregarPrimeraSiFalta(Vuelo vuelo, RutaDemo ruta, int ajustePrecio) {
         if (ruta.primera() == 0) {
             return;
@@ -415,12 +385,6 @@ public class DataSeeder implements CommandLineRunner {
         }
     }
 
-    /**
-     * Los vuelos de la demo tienen fechas fijas desde que se cargaron por primera vez,
-     * asi que con los dias van saliendo. Si uno ya salio, se lo vuelve a programar en
-     * la misma fecha relativa a hoy que tendria en una base nueva. Los que el admin
-     * dio de baja (ELIMINADO) no se tocan.
-     */
     private void renovarSiYaSalio(Vuelo vuelo, LocalDateTime nuevaSalida, RutaDemo ruta) {
         boolean yaSalio = vuelo.getFechaSalida().isBefore(LocalDateTime.now());
         if (!yaSalio || vuelo.getEstado() == EstadoVuelo.ELIMINADO) {
@@ -431,7 +395,6 @@ public class DataSeeder implements CommandLineRunner {
         vueloRepository.save(vuelo);
     }
 
-    /** Reprograma el horario de un vuelo diario que todavia no salio. Los eliminados no se tocan. */
     private void ajustarHorario(Vuelo vuelo, LocalDateTime salida, RutaDemo ruta) {
         if (vuelo.getEstado() == EstadoVuelo.ELIMINADO
                 || vuelo.getFechaSalida().isBefore(LocalDateTime.now())
@@ -443,10 +406,6 @@ public class DataSeeder implements CommandLineRunner {
         vueloRepository.save(vuelo);
     }
 
-    /**
-     * Si la promocion de la demo vencio y sigue activa, se la renueva desde hoy.
-     * Tambien se corrigen las que seguian despues de la salida del vuelo.
-     */
     private void renovarPromocionVencida(Vuelo vuelo) {
         LocalDate fin = finDePromocion(vuelo.getFechaSalida());
         for (Descuento descuento : descuentoRepository.findByVueloIdAndActivoTrue(vuelo.getId())) {
@@ -461,18 +420,15 @@ public class DataSeeder implements CommandLineRunner {
         }
     }
 
-    /** Una promo dura dos meses, pero como tarde hasta el dia que sale el vuelo. */
     private LocalDate finDePromocion(LocalDateTime salida) {
         LocalDate dosMeses = LocalDate.now().plusMonths(2);
         return salida.toLocalDate().isBefore(dosMeses) ? salida.toLocalDate() : dosMeses;
     }
 
-    /** Aplica el porcentaje y redondea a centenas, como un precio de verdad. */
     private int ajustar(int precio, int porcentaje) {
         return Math.round(precio * porcentaje / 10_000f) * 100;
     }
 
-    /** Lee la imagen de src/main/resources/fotos-ejemplo y la guarda como foto del vuelo. */
     private void cargarFoto(Vuelo vuelo, String archivo) {
         try (InputStream imagen = new ClassPathResource("fotos-ejemplo/" + archivo).getInputStream()) {
             fotoRepository.save(Foto.builder()

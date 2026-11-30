@@ -10,9 +10,7 @@ public interface AsientoService {
 
     MapaAsientosResponse mapa(Long disponibilidadId);
 
-    /** Todos los asientos de un vuelo y clase, en orden ("11A", "11B"...). */
     List<String> codigos(Disponibilidad disponibilidad);
 
-    /** Los asientos ya vendidos de un vuelo y clase. */
     Set<String> ocupados(Long disponibilidadId);
 }

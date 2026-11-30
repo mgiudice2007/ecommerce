@@ -26,12 +26,7 @@ public class UsuarioServiceImpl implements UsuarioService {
                 .toList();
     }
 
-    /**
-     * El rol se lee de la base en cada request (UsuarioDetailsService), asi que
-     * el cambio rige enseguida aunque el usuario tenga un token viejo.
-     * Si pasa a COMPRADOR no hace falta crearle el carrito: se crea solo la
-     * primera vez que lo usa.
-     */
+    // El rol se lee de la base en cada request: el cambio vale aunque el token sea viejo
     @Override
     @Transactional
     public UsuarioAdminResponse cambiarRol(Long usuarioId, CambiarRolRequest request, Long adminId) {

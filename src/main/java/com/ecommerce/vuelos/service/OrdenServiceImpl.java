@@ -67,8 +67,7 @@ public class OrdenServiceImpl implements OrdenService {
             throw new BadRequestException("No se puede cancelar la compra: uno de los pasajeros ya embarcó");
         }
 
-        // Como en las aerolineas: solo hasta 24 horas antes de que salga el primer vuelo, salvo que la
-        // aerolinea haya cancelado alguno de los vuelos (ahi se puede cancelar siempre)
+        // Hasta 24 horas antes, salvo que la aerolínea haya cancelado un vuelo
         LocalDateTime primeraSalida = orden.primeraSalida();
         if (!orden.tieneVueloCancelado()) {
             if (primeraSalida.isBefore(LocalDateTime.now())) {
@@ -80,8 +79,7 @@ public class OrdenServiceImpl implements OrdenService {
             }
         }
 
-        // Cancelar devuelve los asientos al cupo del que salieron (los bebés no ocupaban)
-        // y libera los asientos elegidos para que otro los pueda comprar.
+        // Cancelar devuelve los asientos al cupo y los libera para otro
         for (ItemOrden item : orden.getItems()) {
             if (item.getTipoPasajero().ocupaAsiento()) {
                 Disponibilidad disponibilidad = item.getDisponibilidad();

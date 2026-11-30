@@ -13,7 +13,6 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 
-/** Los datos de una persona que viaja: se piden antes de pagar, como en una aerolinea. */
 @Getter
 @Setter
 @NoArgsConstructor

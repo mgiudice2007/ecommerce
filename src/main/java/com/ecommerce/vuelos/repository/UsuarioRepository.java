@@ -28,10 +28,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
             + "where i.disponibilidad.vuelo.id = ?1 and o.estado = com.ecommerce.vuelos.entity.EstadoOrden.CONFIRMADA")
     List<Usuario> compradoresDelVuelo(Long vueloId);
 
-    /**
-     * Las cuentas viejas que tenian el rol VENDEDOR (ya no existe) pasan a COMPRADOR.
-     * Va en SQL directo porque el enum Rol ya no tiene VENDEDOR y JPA no podria leer esas filas.
-     */
+    // SQL directo porque el enum Rol ya no tiene VENDEDOR
     @Modifying
     @Transactional
     @Query(value = "UPDATE usuarios SET rol = 'COMPRADOR' WHERE rol = 'VENDEDOR'", nativeQuery = true)

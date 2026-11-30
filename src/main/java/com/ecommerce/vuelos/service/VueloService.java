@@ -14,13 +14,11 @@ import java.time.LocalDate;
 
 public interface VueloService {
 
-    /** Catalogo publico con filtros opcionales. Todos los filtros pueden venir en null. */
     PaginaResponse<VueloResponse> buscar(String origen, String destino, Long categoriaId, Long claseId,
                                BigDecimal precioMin, BigDecimal precioMax,
                                          LocalDate fechaDesde, LocalDate fechaHasta, Long vendedorId,
                                String texto, PageRequest pageRequest);
 
-    /** Totales del panel del admin: vuelos publicados, asientos vendidos y asientos cargados. */
     ResumenPanelResponse resumen();
 
     VueloResponse obtener(Long id);
@@ -29,6 +27,5 @@ public interface VueloService {
 
     VueloResponse actualizar(Long id, VueloRequest request, UsuarioPrincipal principal);
 
-    /** Cambia el estado del vuelo (demorado, pausado, cancelado, eliminado) sin tocar el resto de sus datos. */
     EstadoVueloResponse cambiarEstado(Long id, EstadoVuelo nuevoEstado, UsuarioPrincipal principal);
 }

@@ -3,7 +3,7 @@ package com.ecommerce.vuelos.config;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableAsync;
 
-/** Habilita @Async: el mail de confirmacion se manda en otro hilo para no demorar la respuesta del checkout. */
+// El mail sale en otro hilo para no demorar el checkout
 @Configuration
 @EnableAsync
 public class AsyncConfig {

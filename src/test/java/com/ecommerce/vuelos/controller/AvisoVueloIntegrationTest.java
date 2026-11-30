@@ -25,7 +25,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Avisos por mail a los compradores cuando el vuelo se demora, se cancela, vuelve a operar o cambia de horario. */
 @RecordApplicationEvents
 class AvisoVueloIntegrationTest extends IntegrationTestSupport {
 

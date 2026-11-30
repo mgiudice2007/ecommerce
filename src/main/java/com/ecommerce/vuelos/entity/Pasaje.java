@@ -10,11 +10,7 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/**
- * Un pasaje es una persona en un vuelo: nombre, documento, asiento y el codigo de embarque
- * que lleva el QR. El asiento se guarda como texto (no como relacion) para que el pasaje
- * siga mostrandolo aunque la compra se cancele y el asiento se libere.
- */
+// El asiento va como texto, no como relación
 @Entity
 @Table(name = "pasajes", uniqueConstraints = @UniqueConstraint(name = "uk_pasaje_codigo", columnNames = "codigo_embarque"))
 @Getter

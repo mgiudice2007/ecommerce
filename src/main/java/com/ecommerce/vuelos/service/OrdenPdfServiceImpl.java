@@ -40,11 +40,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * Itinerario y recibo de la compra, como el que manda una aerolinea: un resumen arriba, una tarjeta por
- * vuelo con sus pasajeros, el detalle del pago y la informacion importante. Cada bloque se mantiene
- * entero en una pagina y todas las paginas llevan el pie con el numero de orden.
- */
 @Service
 public class OrdenPdfServiceImpl implements OrdenPdfService {
 
@@ -105,7 +100,6 @@ public class OrdenPdfServiceImpl implements OrdenPdfService {
 
     // ---------- Encabezado y resumen ----------
 
-    /** Logo a la izquierda, el nombre del documento a la derecha y una linea naranja abajo. */
     private PdfPTable encabezado() {
         PdfPTable tabla = tabla(new float[]{1, 1});
         PdfPCell logo = sinBorde(new PdfPCell(logo(), false));
@@ -130,7 +124,6 @@ public class OrdenPdfServiceImpl implements OrdenPdfService {
         return tabla;
     }
 
-    /** Franja azul con lo que se busca primero: numero de orden, fecha, estado y total. */
     private PdfPTable resumen(OrdenResponse orden) {
         boolean cancelada = orden.getEstado() == EstadoOrden.CANCELADA;
         PdfPTable tabla = tabla(new float[]{0.75f, 1.4f, 0.95f, 1.4f});
@@ -156,7 +149,6 @@ public class OrdenPdfServiceImpl implements OrdenPdfService {
         return celda;
     }
 
-    /** Recuadro rojo si la compra se cancelo o si la aerolinea cancelo uno de los vuelos. */
     private PdfPTable aviso(OrdenResponse orden) {
         String titulo;
         String detalle;
@@ -193,7 +185,6 @@ public class OrdenPdfServiceImpl implements OrdenPdfService {
 
     // ---------- Itinerario ----------
 
-    /** Un vuelo de la compra con todos sus items (adultos, niños y bebes del mismo vuelo van juntos). */
     private record Tramo(ItemOrdenResponse vuelo, List<ItemOrdenResponse> items) {
     }
 
@@ -208,7 +199,6 @@ public class OrdenPdfServiceImpl implements OrdenPdfService {
         return porVuelo.values().stream().map(items -> new Tramo(items.get(0), items)).toList();
     }
 
-    /** Una tarjeta por vuelo; el titulo de la seccion viaja pegado a la primera para que no quede solo. */
     private void agregarItinerario(Document documento, OrdenResponse orden) {
         List<Tramo> tramos = tramos(orden);
         boolean idaYVuelta = tramos.size() == 2
@@ -292,7 +282,6 @@ public class OrdenPdfServiceImpl implements OrdenPdfService {
         return tarjeta;
     }
 
-    /** Hora grande, codigo y ciudad, aeropuerto y dia. Si llega otro dia, la hora lleva "+1". */
     private PdfPCell extremo(LocalDateTime momento, String iata, String ciudad, String aeropuerto,
                              LocalDateTime salida, int alineacion) {
         List<Paragraph> lineas = new ArrayList<>();
@@ -322,7 +311,6 @@ public class OrdenPdfServiceImpl implements OrdenPdfService {
         return celda;
     }
 
-    /** Duracion arriba, una linea con el avion en el medio y "Directo" abajo. */
     private PdfPCell duracion(ItemOrdenResponse vuelo) {
         PdfPTable medio = tabla(new float[]{1, 0.5f, 1});
         PdfPCell arriba = celda(Element.ALIGN_CENTER, linea(Element.ALIGN_CENTER,
@@ -408,18 +396,15 @@ public class OrdenPdfServiceImpl implements OrdenPdfService {
         return celda;
     }
 
-    /** La primera y la ultima columna se separan del borde de la tarjeta igual que el resto del contenido. */
     private void relleno(PdfPCell celda, boolean primera, boolean ultima) {
         celda.setPaddingLeft(primera ? 14 : 5);
         celda.setPaddingRight(ultima ? 14 : 5);
     }
 
-    /** "GÓMEZ, Ana": el apellido primero y en mayusculas, como en un pasaje. */
     private String nombrePasajero(PasajeResponse pasaje) {
         return pasaje.getApellido().toUpperCase(ARGENTINA) + ", " + pasaje.getNombre();
     }
 
-    /** "2 adultos · 1 bebé" */
     private String cantidadPorTipo(List<ItemOrdenResponse> items) {
         Map<TipoPasajero, Integer> cantidades = new EnumMap<>(TipoPasajero.class);
         for (ItemOrdenResponse item : items) {
@@ -505,7 +490,6 @@ public class OrdenPdfServiceImpl implements OrdenPdfService {
         return celda;
     }
 
-    /** Fila de totales: rotulo en las tres primeras columnas, monto en la ultima. */
     private void filaTotal(PdfPTable tabla, String rotulo, String monto, boolean destacada, boolean primeraFila) {
         PdfPCell etiqueta = filaTotalCelda(rotulo, destacada, primeraFila);
         etiqueta.setColspan(3);
@@ -563,7 +547,6 @@ public class OrdenPdfServiceImpl implements OrdenPdfService {
 
     // ---------- Piezas ----------
 
-    /** Titulo de seccion y su contenido en una sola tabla que no se corta entre paginas. */
     private PdfPTable bloque(String titulo, PdfPTable contenido) {
         PdfPTable tabla = tabla(new float[]{1});
         tabla.setKeepTogether(true);
@@ -613,17 +596,12 @@ public class OrdenPdfServiceImpl implements OrdenPdfService {
         return tabla;
     }
 
-    /** Celda que contiene otra tabla, sin bordes ni relleno propios. */
     private static PdfPCell contenedor(PdfPTable tabla) {
         PdfPCell celda = sinBorde(new PdfPCell(tabla));
         celda.setPadding(0);
         return celda;
     }
 
-    /**
-     * Celda de texto. Cada renglon es un parrafo propio con su interlineado segun su letra, y la celda usa
-     * el ascendente y descendente reales: asi no aparecen espacios de mas arriba ni renglones partidos.
-     */
     private static PdfPCell celda(int alineacion, Paragraph... lineas) {
         PdfPCell celda = sinBorde(new PdfPCell());
         celda.setUseAscender(true);
@@ -672,19 +650,16 @@ public class OrdenPdfServiceImpl implements OrdenPdfService {
         return texto.substring(0, 1).toUpperCase(ARGENTINA) + texto.substring(1);
     }
 
-    /** "Sábado 10 de enero de 2027" */
     static String fechaLarga(LocalDate fecha) {
         return mayuscula(DIAS[fecha.getDayOfWeek().getValue() - 1]) + " " + fecha.getDayOfMonth() + " de "
                 + MESES[fecha.getMonthValue() - 1] + " de " + fecha.getYear();
     }
 
-    /** "Sáb 10 ene 2027" */
     static String fechaCorta(LocalDate fecha) {
         return mayuscula(DIAS_CORTOS[fecha.getDayOfWeek().getValue() - 1]) + " " + fecha.getDayOfMonth() + " "
                 + MESES_CORTOS[fecha.getMonthValue() - 1] + " " + fecha.getYear();
     }
 
-    /** Linea fina, nombre de la aerolinea, numero de orden y "Pagina X de Y" al pie de cada pagina. */
     private static final class PieDePagina extends PdfPageEventHelper {
 
         private static final float TAMANO = 7.5f;

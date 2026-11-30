@@ -45,11 +45,6 @@ public abstract class IntegrationTestSupport {
     @Autowired
     protected ClaseRepository claseRepository;
 
-    /**
-     * Los tests prueban el stock con cupos chicos (1 o 10 asientos), asi que durante
-     * cada test el minimo de asientos de las clases baja a 1. Como el test es
-     * @Transactional, al terminar vuelve al valor real. El minimo se prueba aparte.
-     */
     @BeforeEach
     void sinMinimoDeAsientos() {
         for (Clase clase : claseRepository.findAll()) {
@@ -61,13 +56,6 @@ public abstract class IntegrationTestSupport {
     @Autowired
     private AeropuertoRepository aeropuertoRepository;
 
-    /**
-     * Todas las rutas validas (ida desde Buenos Aires o vuelta a Buenos Aires) ya tienen
-     * vuelos de ejemplo del seeder. Para que las busquedas de los tests encuentren solo
-     * sus propios vuelos, se usan dos aeropuertos de prueba: TST (Argentina, vuelve a
-     * Aeroparque) y TSX (exterior, vuelve a Ezeiza). Los crean solo los tests que los
-     * usan; como el test es @Transactional, al terminar se borran.
-     */
     protected void crearAeropuertosDePrueba() {
         aeropuertoRepository.save(Aeropuerto.builder().codigoIata("TST").nombre("Aeropuerto de prueba")
                 .ciudad("Ciudad de prueba").provincia("Prueba").pais("Argentina")
@@ -77,10 +65,6 @@ public abstract class IntegrationTestSupport {
                 .zonaHoraria("America/Santiago").build());
     }
 
-    /**
-     * La API no deja crear vuelos con fecha pasada (@Future), asi que para
-     * probar un vuelo que ya salio le movemos la fecha directo en la base.
-     */
     protected void hacerQueYaSalio(Long vueloId) {
         Vuelo vuelo = vueloRepository.findById(vueloId).orElseThrow();
         vuelo.setFechaSalida(LocalDateTime.now().minusDays(1));
@@ -88,7 +72,6 @@ public abstract class IntegrationTestSupport {
         vueloRepository.saveAndFlush(vuelo);
     }
 
-    /** Mueve la salida del vuelo a dentro de unas horas (la API exige fechas futuras, no cercanas). */
     protected void hacerQueSalgaEn(Long vueloId, int horas) {
         Vuelo vuelo = vueloRepository.findById(vueloId).orElseThrow();
         vuelo.setFechaSalida(LocalDateTime.now().plusHours(horas));
@@ -96,7 +79,6 @@ public abstract class IntegrationTestSupport {
         vueloRepository.saveAndFlush(vuelo);
     }
 
-    /** El embarque es solo el dia del vuelo: lo pasa a hoy a la noche. */
     protected void hacerQueSalgaHoy(Long vueloId) {
         Vuelo vuelo = vueloRepository.findById(vueloId).orElseThrow();
         vuelo.setFechaSalida(LocalDate.now().atTime(23, 59));
@@ -124,10 +106,6 @@ public abstract class IntegrationTestSupport {
         return login(username, "123456");
     }
 
-    /**
-     * La aerolinea tiene un unico vendedor: el administrador. Para los tests que
-     * publican vuelos se crea un admin nuevo (lo da de alta el admin del seeder).
-     */
     protected String registrarYLoguearAdmin(String username) throws Exception {
         Map<String, String> body = Map.of(
                 "username", username,
@@ -241,10 +219,6 @@ public abstract class IntegrationTestSupport {
 
     private int documentoSiguiente = 20000000;
 
-    /**
-     * El checkout pide los datos de cada pasajero antes de pagar. Para los tests que no prueban eso,
-     * se arma un pasajero por cada lugar del carrito, con una edad que corresponde a su tipo.
-     */
     protected MockHttpServletRequestBuilder checkout(String token) throws Exception {
         return checkout(token, Map.of());
     }

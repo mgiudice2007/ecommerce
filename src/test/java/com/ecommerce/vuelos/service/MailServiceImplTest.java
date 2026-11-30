@@ -95,7 +95,6 @@ class MailServiceImplTest {
         return new OrdenConfirmadaEvent("ana@test.com", "Ana <b>", orden);
     }
 
-    /** Recorre las partes del mail: devuelve el texto HTML, las imagenes del cuerpo y los adjuntos. */
     private void recorrer(Part parte, StringBuilder html, List<String> imagenes, List<String> adjuntos) throws Exception {
         if (parte.isMimeType("multipart/*")) {
             Multipart partes = (Multipart) parte.getContent();

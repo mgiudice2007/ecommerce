@@ -6,7 +6,6 @@ import com.ecommerce.vuelos.security.UsuarioPrincipal;
 
 import java.util.List;
 
-/** Manejo del stock: cuantos asientos hay de cada clase en cada vuelo. */
 public interface DisponibilidadService {
 
     List<DisponibilidadResponse> listarPorVuelo(Long vueloId);

@@ -98,10 +98,7 @@ public class FotoServiceImpl implements FotoService {
         }
     }
 
-    /**
-     * El tipo lo informa el navegador y se puede falsear, asi que tambien se mira como empieza el archivo:
-     * cada formato de imagen (JPG, PNG, GIF, WEBP) arranca con sus propios bytes.
-     */
+    // El tipo que manda el navegador se puede falsear: miramos los primeros bytes
     private void validarContenidoDeImagen(byte[] datos) {
         String inicio = new String(datos, 0, Math.min(datos.length, 12), StandardCharsets.ISO_8859_1);
         boolean esImagen = inicio.startsWith("ÿØÿ")

@@ -53,8 +53,7 @@ public class VueloServiceImpl implements VueloService {
                                                 BigDecimal precioMin, BigDecimal precioMax,
                                                 LocalDate fechaDesde, LocalDate fechaHasta, Long vendedorId,
                                                 String texto, PageRequest pageRequest) {
-        // Cada Specification devuelve null si su filtro vino vacio, asi que las
-        // combinamos todas y quedan solo las que el cliente realmente mando.
+        // Los filtros vacíos devuelven null y no se aplican
         Specification<Vuelo> spec = Specification.allOf(
                 VueloSpecifications.soloPublicados(),
                 VueloSpecifications.todaviaNoSalio(),
@@ -198,10 +197,7 @@ public class VueloServiceImpl implements VueloService {
         return new EstadoVueloResponse(vuelo.getId(), nuevoEstado, mensaje);
     }
 
-    /**
-     * Que cambios le importan al que ya compro. Pausar solo frena la venta (el que compro vuela igual), y
-     * eliminar un vuelo que ya estaba cancelado no es una novedad: en esos casos no hay aviso.
-     */
+    // Pausar no le cambia nada al que ya compró: no se le avisa
     private VueloModificadoEvent.Motivo motivoDelAviso(EstadoVuelo anterior, EstadoVuelo nuevo) {
         return switch (nuevo) {
             case DEMORADO -> VueloModificadoEvent.Motivo.DEMORADO;
@@ -214,11 +210,6 @@ public class VueloServiceImpl implements VueloService {
         };
     }
 
-    /**
-     * Publica el aviso para los que compraron pasajes del vuelo; el mail sale cuando se confirma la
-     * transaccion. Si el vuelo ya aterrizo (con el horario que conocian) no se avisa nada.
-     * Devuelve a cuantos compradores se les va a avisar.
-     */
     private int avisarCompradores(Vuelo vuelo, VueloModificadoEvent.Motivo motivo,
                                   LocalDateTime salidaAnterior, LocalDateTime llegadaAnterior) {
         LocalDateTime llegadaConocida = llegadaAnterior != null ? llegadaAnterior : vuelo.getFechaLlegada();
@@ -249,7 +240,7 @@ public class VueloServiceImpl implements VueloService {
         };
     }
 
-    /** Solo el vendedor que publico el vuelo, o un ADMIN, pueden tocarlo. */
+    // Solo el que publicó el vuelo o un ADMIN pueden tocarlo
     private void validarPropiedad(Vuelo vuelo, UsuarioPrincipal principal) {
         if (principal.esAdmin()) {
             return;
@@ -259,11 +250,10 @@ public class VueloServiceImpl implements VueloService {
         }
     }
 
-    /** Un vuelo directo dura entre 30 minutos y 20 horas (el mas largo del mundo dura unas 19). */
+    // Un vuelo directo dura entre 30 minutos y 20 horas
     private static final int DURACION_MINIMA_MINUTOS = 30;
     private static final int DURACION_MAXIMA_HORAS = 20;
 
-    /** Que los datos del vuelo tengan logica: ruta real y horarios posibles. */
     private void validarFechas(Vuelo vuelo) {
         if (vuelo.getOrigen().getCodigoIata().equals(vuelo.getDestino().getCodigoIata())) {
             throw new BadRequestException("El origen y el destino tienen que ser distintos");
@@ -282,11 +272,7 @@ public class VueloServiceImpl implements VueloService {
         }
     }
 
-    /**
-     * Igual que en el buscador del pasajero: todos los vuelos salen de Buenos Aires (ida)
-     * o vuelven a Buenos Aires (vuelta). Los de cabotaje usan Aeroparque y los
-     * internacionales Ezeiza.
-     */
+    // Los vuelos salen de Buenos Aires o vuelven a Buenos Aires
     private void validarRuta(Vuelo vuelo) {
         boolean saleDeBuenosAires = AEROPUERTOS_BUENOS_AIRES.contains(vuelo.getOrigen().getCodigoIata());
         boolean llegaABuenosAires = AEROPUERTOS_BUENOS_AIRES.contains(vuelo.getDestino().getCodigoIata());
@@ -308,7 +294,7 @@ public class VueloServiceImpl implements VueloService {
 
     private static final List<String> AEROPUERTOS_BUENOS_AIRES = List.of("AEP", "EZE");
 
-    /** Como en las aerolineas: dos vuelos que salen el mismo dia no pueden tener el mismo numero. */
+    // Dos vuelos del mismo día no pueden tener el mismo número
     private void validarNumeroUnico(Vuelo vuelo) {
         LocalDateTime inicioDelDia = vuelo.getFechaSalida().toLocalDate().atStartOfDay();
         Long id = vuelo.getId() != null ? vuelo.getId() : 0L;

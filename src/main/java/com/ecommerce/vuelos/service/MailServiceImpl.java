@@ -76,8 +76,7 @@ public class MailServiceImpl implements MailService {
             helper.setTo(evento.destinatario());
             helper.setSubject("BCA Airlines · Confirmación de tu compra #" + orden.getId());
             byte[] pdf = armarPdf(evento);
-            // El logo, el banner y los QR viajan como imagenes dentro del mail (cid:): los clientes de
-            // mail no muestran SVG y muchos bloquean las imagenes que se cargan desde afuera
+            // Las imágenes van adjuntas (cid:) porque muchos clientes de mail bloquean las de afuera
             Map<String, byte[]> codigosQr = new LinkedHashMap<>();
             helper.setText(armarCuerpo(evento, codigosQr, pdf != null), true);
             helper.addInline("logo", new ClassPathResource("mail/logo.png"), "image/png");
@@ -96,7 +95,7 @@ public class MailServiceImpl implements MailService {
         }
     }
 
-    /** Si el PDF falla, el mail sale igual sin el adjunto. */
+    // Si falla el PDF, el mail sale igual sin adjunto
     private byte[] armarPdf(OrdenConfirmadaEvent evento) {
         try {
             return ordenPdfService.ordenDeCompra(evento.orden(), evento.nombre(), evento.destinatario());
@@ -371,10 +370,6 @@ public class MailServiceImpl implements MailService {
         return TextoOrden.horario(salida, llegada, minutos);
     }
 
-    /**
-     * Comienzo comun de los mails: fondo gris, texto de vista previa, cabecera blanca con el logo, el
-     * banner (cid:logo y cid:banner, que cada mail adjunta desde resources/mail) y la tarjeta del cuerpo.
-     */
     private void abrirMail(StringBuilder html, String vistaPrevia, String textoBanner) {
         html.append("<div style=\"margin:0;padding:24px 12px;background:#eef2f6;").append(FUENTE).append("color:#1c2b3a\">");
         // Texto que algunos clientes muestran como vista previa al lado del asunto
@@ -391,7 +386,6 @@ public class MailServiceImpl implements MailService {
         html.append("<tr><td bgcolor=\"#ffffff\" style=\"background:#ffffff;padding:28px;border-radius:0 0 10px 10px\">");
     }
 
-    /** Cierra la tarjeta del cuerpo y agrega el pie comun. */
     private void cerrarMail(StringBuilder html) {
         html.append("</td></tr>");
         html.append("<tr><td style=\"padding:16px 8px;text-align:center;font-size:12px;color:").append(GRIS)
@@ -399,7 +393,6 @@ public class MailServiceImpl implements MailService {
         html.append("</table></div>");
     }
 
-    /** Franja con los datos de la compra: numero, fecha y medio de pago. */
     private void agregarResumen(StringBuilder html, OrdenResponse orden) {
         html.append("<table role=\"presentation\" width=\"100%\" bgcolor=\"").append(CELESTE)
                 .append("\" style=\"background:").append(CELESTE).append(";border-radius:8px;border-collapse:separate;border-spacing:0;margin-bottom:8px\"><tr>");
@@ -416,7 +409,6 @@ public class MailServiceImpl implements MailService {
                 + "<br><strong style=\"font-size:14px\">" + escapar(valor) + "</strong></td>";
     }
 
-    /** Una tarjeta por persona y por vuelo, con su asiento, su codigo y el QR que se muestra al embarcar. */
     private void agregarPasesDeEmbarque(StringBuilder html, OrdenResponse orden, Map<String, byte[]> codigosQr) {
         boolean titulo = false;
         for (ItemOrdenResponse item : orden.getItems()) {

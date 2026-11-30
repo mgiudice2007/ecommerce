@@ -13,12 +13,10 @@ public final class VueloSpecifications {
     private VueloSpecifications() {
     }
 
-    /** Un vuelo dado de baja no se lista nunca. */
     public static Specification<Vuelo> soloPublicados() {
         return (root, query, cb) -> cb.notEqual(root.get("estado"), EstadoVuelo.ELIMINADO);
     }
 
-    /** Un vuelo que ya salio no se puede comprar, asi que tampoco se lista. */
     public static Specification<Vuelo> todaviaNoSalio() {
         return (root, query, cb) -> cb.greaterThan(root.get("fechaSalida"), LocalDateTime.now());
     }
@@ -47,7 +45,6 @@ public final class VueloSpecifications {
         };
     }
 
-    /** Busqueda del panel del admin: ciudad, codigo de aeropuerto o numero de vuelo. */
     public static Specification<Vuelo> textoContiene(String texto) {
         return (root, query, cb) -> {
             if (texto == null || texto.isBlank()) {
@@ -73,7 +70,6 @@ public final class VueloSpecifications {
                 : cb.equal(root.get("vendedor").get("id"), vendedorId);
     }
 
-    /** Filtra por clase navegando hacia las disponibilidades del vuelo. */
     public static Specification<Vuelo> deClase(Long claseId) {
         return (root, query, cb) -> {
             if (claseId == null) {
@@ -89,13 +85,11 @@ public final class VueloSpecifications {
                 : cb.greaterThanOrEqualTo(root.get("precio"), precioMin);
     }
 
-    /** Vuelos que salen ese dia o despues (para el calendario de la busqueda). */
     public static Specification<Vuelo> saleDesde(LocalDate fechaDesde) {
         return (root, query, cb) -> fechaDesde == null ? null
                 : cb.greaterThanOrEqualTo(root.get("fechaSalida"), fechaDesde.atStartOfDay());
     }
 
-    /** Vuelos que salen ese dia o antes. */
     public static Specification<Vuelo> saleHasta(LocalDate fechaHasta) {
         return (root, query, cb) -> fechaHasta == null ? null
                 : cb.lessThan(root.get("fechaSalida"), fechaHasta.plusDays(1).atStartOfDay());

@@ -15,7 +15,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class UsuarioControllerIntegrationTest extends IntegrationTestSupport {
 
-    /** Busca el id de un usuario en el listado del admin. */
     private Long idDeUsuario(String adminToken, String username) throws Exception {
         MvcResult r = mockMvc.perform(get("/api/usuarios").header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())

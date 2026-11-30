@@ -115,12 +115,7 @@ public class DescuentoServiceImpl implements DescuentoService {
         }
     }
 
-    /**
-     * El descuento tiene que caer entre hoy y el dia que sale el vuelo: no puede empezar
-     * en una fecha pasada ni seguir despues de que el vuelo salio.
-     * Al editar solo se controla la fecha que cambio, asi se puede pausar o activar un
-     * descuento que empezo hace unos dias.
-     */
+    // El descuento tiene que caer entre hoy y la salida del vuelo
     private void validarFechas(DescuentoRequest request, Vuelo vuelo, Descuento actual) {
         boolean cambioDesde = actual == null || !request.getFechaDesde().equals(actual.getFechaDesde());
         boolean cambioHasta = actual == null || !request.getFechaHasta().equals(actual.getFechaHasta());
@@ -135,7 +130,7 @@ public class DescuentoServiceImpl implements DescuentoService {
         }
     }
 
-    /** No se permiten dos descuentos que compartan dias sobre el mismo vuelo. */
+    // No puede haber dos descuentos con días en común en el mismo vuelo
     private void validarSinSolapamiento(DescuentoRequest request, Vuelo vuelo, Long idQueSeEdita) {
         boolean hayChoque = descuentoRepository.findByVueloId(vuelo.getId()).stream()
                 .filter(d -> !d.getId().equals(idQueSeEdita))

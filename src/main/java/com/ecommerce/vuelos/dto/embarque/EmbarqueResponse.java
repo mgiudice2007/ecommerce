@@ -9,7 +9,6 @@ import lombok.Getter;
 
 import java.time.LocalDateTime;
 
-/** Lo que ve el administrador al validar un pase de embarque. */
 @Getter
 @Builder
 @AllArgsConstructor

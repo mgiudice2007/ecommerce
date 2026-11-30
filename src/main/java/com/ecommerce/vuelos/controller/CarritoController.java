@@ -34,14 +34,12 @@ public class CarritoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(carritoService.agregarItem(principal.getId(), request));
     }
 
-    /** Agrega de una vez los adultos, niños y bebés elegidos para un vuelo y clase. */
     @PostMapping("/pasajes")
     public ResponseEntity<CarritoResponse> agregarPasajes(@AuthenticationPrincipal UsuarioPrincipal principal,
                                                           @Valid @RequestBody PasajesRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(carritoService.agregarPasajes(principal.getId(), request));
     }
 
-    /** Guarda los asientos elegidos para los pasajeros de un vuelo y clase del carrito. */
     @PutMapping("/asientos")
     public ResponseEntity<CarritoResponse> elegirAsientos(@AuthenticationPrincipal UsuarioPrincipal principal,
                                                           @Valid @RequestBody AsientosRequest request) {
@@ -61,7 +59,6 @@ public class CarritoController {
         return ResponseEntity.ok(carritoService.eliminarItem(principal.getId(), itemId));
     }
 
-    /** Revisa los datos de los pasajeros (documento, edad, pasaje repetido) antes de pasar al pago. */
     @PostMapping("/pasajeros/validar")
     public ResponseEntity<Void> validarPasajeros(@AuthenticationPrincipal UsuarioPrincipal principal,
                                                  @Valid @RequestBody CheckoutRequest request) {

@@ -41,7 +41,6 @@ public class DisponibilidadController {
         return ResponseEntity.ok(disponibilidadService.obtener(id));
     }
 
-    /** El mapa de asientos de un vuelo y clase, con los que ya estan vendidos. */
     @GetMapping("/api/disponibilidades/{id}/asientos")
     public ResponseEntity<MapaAsientosResponse> asientos(@PathVariable Long id) {
         return ResponseEntity.ok(asientoService.mapa(id));
@@ -61,7 +60,6 @@ public class DisponibilidadController {
         return ResponseEntity.ok(disponibilidadService.actualizar(id, request, principal));
     }
 
-    /** Saca una clase del vuelo (solo si nunca se vendio). */
     @DeleteMapping("/api/disponibilidades/{id}")
     public ResponseEntity<Map<String, String>> eliminar(@PathVariable Long id,
                                                         @AuthenticationPrincipal UsuarioPrincipal principal) {

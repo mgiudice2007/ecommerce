@@ -24,11 +24,7 @@ public class AuthServiceImpl implements AuthService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    /**
-     * Registro publico: solo para pasajeros (COMPRADOR). La aerolinea tiene un
-     * unico vendedor, el ADMIN, que se crea con el seeder; un ADMIN puede asignar
-     * roles desde la administracion de usuarios.
-     */
+    // El registro público es solo para compradores: el admin lo crea el seeder
     @Override
     @Transactional
     public UsuarioResponse registrar(RegisterRequest request) {
@@ -38,7 +34,6 @@ public class AuthServiceImpl implements AuthService {
         return crear(request, Rol.COMPRADOR);
     }
 
-    /** Alta de administrador. Solo la puede invocar un ADMIN autenticado. */
     @Override
     @Transactional
     public UsuarioResponse registrarAdministrador(RegisterRequest request) {
@@ -67,7 +62,7 @@ public class AuthServiceImpl implements AuthService {
         return UsuarioResponse.desde(usuarioRepository.save(usuario));
     }
 
-    /** Un string vacio se guarda como null, para que el UNIQUE del DNI no choque. */
+    // Vacío se guarda como null para que no choque el UNIQUE del DNI
     private String normalizar(String valor) {
         return valor == null || valor.isBlank() ? null : valor.trim();
     }

@@ -47,7 +47,7 @@ public class DisponibilidadServiceImpl implements DisponibilidadService {
         return DisponibilidadResponse.desde(buscarPorId(id));
     }
 
-    //carga un cupo nuevo (asientos + precio) para una clase de un vuelo
+    // Carga un cupo nuevo (asientos y precio) para una clase
     @Override
     @Transactional
     public DisponibilidadResponse crear(DisponibilidadRequest request, UsuarioPrincipal principal) {
@@ -79,7 +79,6 @@ public class DisponibilidadServiceImpl implements DisponibilidadService {
         return DisponibilidadResponse.desde(guardada);
     }
 
-    /** Manejo del stock: el vendedor ajusta asientos y precio. */
     @Override
     @Transactional
     public DisponibilidadResponse actualizar(Long id, DisponibilidadRequest request, UsuarioPrincipal principal) {
@@ -104,11 +103,7 @@ public class DisponibilidadServiceImpl implements DisponibilidadService {
         return DisponibilidadResponse.desde(guardada);
     }
 
-    /**
-     * Saca una clase del vuelo. Solo se puede si nunca se vendio: las compras (aunque
-     * esten canceladas) quedan en el historial y apuntan a esta clase. Si estaba en
-     * algun carrito, se saca de esos carritos.
-     */
+    // Solo si nunca se vendió: las compras viejas apuntan a esta clase
     @Override
     @Transactional
     public void eliminar(Long id, UsuarioPrincipal principal) {
@@ -131,10 +126,7 @@ public class DisponibilidadServiceImpl implements DisponibilidadService {
         actualizarPrecioDelVuelo(vuelo);
     }
 
-    /**
-     * El precio del vuelo (el "desde" que se ve en la busqueda y en los filtros) es el
-     * de su clase mas barata, asi el admin carga el precio una sola vez: en cada clase.
-     */
+    // El precio del vuelo es el de su clase más barata
     private void actualizarPrecioDelVuelo(Vuelo vuelo) {
         BigDecimal masBarato = null;
         for (Disponibilidad d : vuelo.getDisponibilidades()) {
@@ -148,7 +140,6 @@ public class DisponibilidadServiceImpl implements DisponibilidadService {
         }
     }
 
-    /** Cada clase tiene un minimo y un maximo de asientos por vuelo, guardados en la tabla clases. */
     private void validarCantidadAsientos(Clase clase, int asientos) {
         boolean pocos = clase.getMinimoAsientos() != null && asientos < clase.getMinimoAsientos();
         boolean muchos = clase.getMaximoAsientos() != null && asientos > clase.getMaximoAsientos();
@@ -158,10 +149,7 @@ public class DisponibilidadServiceImpl implements DisponibilidadService {
         }
     }
 
-    /**
-     * En un mismo vuelo una clase mejor no puede costar menos que una mas basica:
-     * Economica <= Ejecutiva <= Primera (segun el nivel de cada clase).
-     */
+    // Económica <= Ejecutiva <= Primera
     private void validarPrecioEntreClases(Vuelo vuelo, Clase clase, BigDecimal precio, Long idQueSeEdita) {
         if (clase.getNivel() == null) {
             return;

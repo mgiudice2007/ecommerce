@@ -16,13 +16,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
-/**
- * Arma el mapa de asientos de cada clase. Las filas salen de la cantidad de asientos
- * de la clase y de cuantos asientos tiene cada fila (dato de la tabla clases:
- * Economica 6, Ejecutiva 4, Primera 2). Como en un avion de verdad, las cabinas con
- * menos asientos por fila van adelante, asi que las filas se numeran de corrido:
- * primero Primera, despues Ejecutiva y al final Economica.
- */
 @Service
 public class AsientoServiceImpl implements AsientoService {
 
@@ -81,7 +74,6 @@ public class AsientoServiceImpl implements AsientoService {
         return ocupados;
     }
 
-    /** Las letras de cada fila: 6 = A B C D E F, 4 = A C D F, 2 = A F (las de ventanilla y pasillo). */
     private List<String> letras(Disponibilidad disponibilidad) {
         return switch (asientosPorFila(disponibilidad)) {
             case 2 -> List.of("A", "F");
@@ -107,7 +99,6 @@ public class AsientoServiceImpl implements AsientoService {
         return (disponibilidad.getAsientosTotales() + porFila - 1) / porFila;
     }
 
-    /** La fila donde arranca esta clase: despues de todas las cabinas que van adelante. */
     private int primeraFila(Disponibilidad disponibilidad) {
         int fila = 1;
         for (Disponibilidad otra : disponibilidadRepository.findByVueloId(disponibilidad.getVuelo().getId())) {

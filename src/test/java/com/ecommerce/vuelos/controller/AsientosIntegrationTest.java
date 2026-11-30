@@ -25,7 +25,6 @@ class AsientosIntegrationTest extends IntegrationTestSupport {
         return objectMapper.readTree(json);
     }
 
-    /** Los primeros asientos del mapa, en orden. */
     private List<String> primerosAsientos(Long disponibilidadId, int cantidad) throws Exception {
         List<String> codigos = new ArrayList<>();
         for (JsonNode fila : mapa(disponibilidadId).get("filas")) {

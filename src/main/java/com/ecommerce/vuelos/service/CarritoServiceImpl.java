@@ -138,8 +138,7 @@ public class CarritoServiceImpl implements CarritoService {
                     request.getDisponibilidadId(), request.getBebes(), TipoPasajero.BEBE));
         }
 
-        // Si eligio asientos en el detalle del vuelo, se guardan junto con los que ya
-        // tenia ese vuelo y clase en el carrito (se reparten primero entre los adultos)
+        // Los asientos elegidos se suman a los que ya tenía en el carrito
         if (request.getAsientos() != null && !request.getAsientos().isEmpty()) {
             Carrito actualizado = buscarCarrito(usuarioId);
             Disponibilidad disponibilidad = disponibilidadRepository.findById(request.getDisponibilidadId()).orElseThrow();
@@ -236,7 +235,7 @@ public class CarritoServiceImpl implements CarritoService {
         return respuesta(carrito);
     }
 
-    // Revisa los datos de los pasajeros antes de pasar al pago (al pagar se vuelven a revisar)
+    // Al pagar se vuelven a revisar
     @Override
     @Transactional(readOnly = true)
     public void validarPasajeros(Long usuarioId, CheckoutRequest request) {
@@ -264,8 +263,7 @@ public class CarritoServiceImpl implements CarritoService {
             validarAdultos(carrito, item.getDisponibilidad());
         }
 
-        // Asientos: los que eligio tienen que seguir libres, y a los pasajeros que no
-        // eligieron se les asignan asientos libres, como en el check-in de las aerolineas
+        // A los que no eligieron se les asigna un asiento libre, como en el check-in
         Map<Long, Set<String>> tomados = new HashMap<>();
         for (ItemCarrito item : carrito.getItems()) {
             Disponibilidad disponibilidad = item.getDisponibilidad();
@@ -418,7 +416,6 @@ public class CarritoServiceImpl implements CarritoService {
         }
     }
 
-    /** El carrito con las millas que sumaria la compra y el saldo que tiene para usar. */
     private CarritoResponse respuesta(Carrito carrito) {
         BigDecimal montoParaMillas = BigDecimal.ZERO;
         for (ItemCarrito item : carrito.getItems()) {
@@ -433,14 +430,12 @@ public class CarritoServiceImpl implements CarritoService {
         return CarritoResponse.desde(carrito, millasAGanar, carrito.getUsuario().getMillas(), valorMilla);
     }
 
-    /** Cuantos asientos necesitan los pasajeros del carrito para ese vuelo y clase (los bebés no cuentan). */
     private int asientosEnCarrito(Carrito carrito, Disponibilidad disponibilidad) {
         return itemsConAsiento(carrito, disponibilidad).stream()
                 .mapToInt(ItemCarrito::getCantidad)
                 .sum();
     }
 
-    /** Los items de ese vuelo y clase que necesitan asiento: primero los adultos y despues los niños. */
     private List<ItemCarrito> itemsConAsiento(Carrito carrito, Disponibilidad disponibilidad) {
         List<ItemCarrito> items = new ArrayList<>();
         for (TipoPasajero tipo : List.of(TipoPasajero.ADULTO, TipoPasajero.NINO)) {
@@ -453,10 +448,7 @@ public class CarritoServiceImpl implements CarritoService {
         return items;
     }
 
-    /**
-     * En cada vuelo y clase tiene que viajar al menos un adulto (los menores no viajan
-     * solos) y cada bebé viaja a upa de un adulto.
-     */
+    // Los menores no viajan solos y cada bebé va a upa de un adulto
     private void validarAdultos(Carrito carrito, Disponibilidad disponibilidad) {
         int adultos = 0;
         int bebes = 0;
@@ -487,12 +479,7 @@ public class CarritoServiceImpl implements CarritoService {
                 .orElseThrow(() -> new ResourceNotFoundException("Item no encontrado en el carrito: " + itemId));
     }
 
-    /**
-     * Cada comprador tiene un unico carrito, y siempre se busca por el id que
-     * viene en el JWT: nunca se recibe un id de carrito desde afuera, asi que
-     * nadie puede ver ni tocar el carrito de otro. Si por algun motivo el
-     * usuario todavia no tiene carrito, se le crea en ese momento.
-     */
+    // El carrito se busca por el id del JWT: nadie puede tocar el de otro
     private Carrito buscarCarrito(Long usuarioId) {
         return carritoRepository.findByUsuarioId(usuarioId)
                 .orElseGet(() -> {

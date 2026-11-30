@@ -62,10 +62,6 @@ public class AuthController {
         return ResponseEntity.ok(UsuarioResponse.desde(principal.getUsuario()));
     }
 
-    /**
-     * El usuario completa o corrige sus propios datos, incluidos los de
-     * pasajero. No cambia username, mail, password ni rol.
-     */
     @PutMapping("/me")
     public ResponseEntity<UsuarioResponse> actualizarPerfil(
             @AuthenticationPrincipal UsuarioPrincipal principal,

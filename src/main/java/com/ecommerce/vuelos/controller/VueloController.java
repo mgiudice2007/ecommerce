@@ -61,7 +61,6 @@ public class VueloController {
                 texto, pageRequest));
     }
 
-    /** Los totales de arriba del panel del admin. */
     @GetMapping("/resumen")
     public ResponseEntity<ResumenPanelResponse> resumen() {
         return ResponseEntity.ok(vueloService.resumen());
@@ -86,7 +85,7 @@ public class VueloController {
         return ResponseEntity.ok(vueloService.actualizar(id, request, principal));
     }
 
-    /** Baja logica y cambios de estado (demorado, pausado, cancelado, eliminado): es un PATCH, no un DELETE. */
+    // La baja es lógica: es un PATCH, no un DELETE
     @PatchMapping("/{id}/estado")
     public ResponseEntity<EstadoVueloResponse> cambiarEstado(@PathVariable Long id,
                                                              @Valid @RequestBody CambiarEstadoRequest request,
