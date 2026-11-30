@@ -11,6 +11,7 @@ import com.ecommerce.vuelos.service.VueloService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -51,10 +52,12 @@ public class VueloController {
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size) {
 
-        // Sin pagina se devuelve la primera, y nunca mas de MAXIMO_POR_PAGINA vuelos juntos
+        // Sin pagina se devuelve la primera, y nunca mas de MAXIMO_POR_PAGINA vuelos juntos.
+        // Ordenados por id: un vuelo nuevo siempre cae al final
         PageRequest pageRequest = PageRequest.of(
                 page == null ? 0 : Math.max(page, 0),
-                size == null ? MAXIMO_POR_PAGINA : Math.min(Math.max(size, 1), MAXIMO_POR_PAGINA));
+                size == null ? MAXIMO_POR_PAGINA : Math.min(Math.max(size, 1), MAXIMO_POR_PAGINA),
+                Sort.by("id"));
 
         return ResponseEntity.ok(vueloService.buscar(
                 origen, destino, categoriaId, claseId, precioMin, precioMax, fechaDesde, fechaHasta, vendedorId,
